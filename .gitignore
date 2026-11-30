@@ -1,0 +1,10 @@
+dist/
+*.exe
+*.test
+nym_vanity_found.txt
+nym_vanity_orders.json
+nym_vanity_settings.json
+nym_vanity.log
+english.txt
+gputest/harness
+gputest/harness_lite
