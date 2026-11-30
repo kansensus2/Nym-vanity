@@ -46,41 +46,16 @@
 
 ## Скачать
 
-Готовые `nym-vanity.exe` (окно) и `nym-vanity-cli.exe` (консоль) для Windows 10/11 x64 — в разделе **Releases**.
-Для режимов мнемоники нужен словарь BIP39 `english.txt` — программа скачает его сама при первом запуске.
+Windows 10/11 x64:
 
-## Сборка
+- [`nym-vanity.exe`](nym-vanity.exe) — программа с окном
+- [`nym-vanity-cli.exe`](nym-vanity-cli.exe) — консольная версия
 
-Нужен Go 1.24+, без cgo и сторонних зависимостей.
-
-```bash
-./build.sh            # собирает nym-vanity.exe и nym-vanity-cli.exe в ./dist
-go test ./...         # тесты (на Linux; GPU-ядро проверяется через gputest/harness.c и gcc)
-```
-
-`tools/pestack` увеличивает резерв стека главного потока в PE-заголовке до 32 МБ — компилятор OpenCL в драйвере NVIDIA переполняет стандартные 2 МБ.
-
-## Как устроено
-
-BIP39 → seed (PBKDF2-HMAC-SHA512) → BIP32 `m/44'/118'/0'/0/0` → secp256k1 → RIPEMD160(SHA256(pubkey)) → bech32 с префиксом `n`.
-На GPU ключи перебираются «шагом» k, k+1, … с пакетным обращением (трюк Монтгомери); в режиме мнемоники весь путь (PBKDF2 2048 раундов, BIP32, хеши) считается в ядре.
-
-| Файл | Что внутри |
-|---|---|
-| `secp256k1.go`, `hashes.go`, `bip.go` | криптография на CPU |
-| `kernel.cl`, `consts.cl`, `gpu_*.go` | OpenCL-ядро и хост через `OpenCL.dll` |
-| `gpuproc.go`, `gpuslots.go` | процессы-исполнители для каждой видеокарты |
-| `engine.go`, `workers.go` | управление поиском |
-| `gui.go`, `web/` | окно и переводы (`web/i18n.py` → `web/i18n.js`) |
-| `sensors_*.go` | NVML, PDH, Afterburner/HWiNFO |
-| `pay.go` | цены и проверка оплаты в блокчейне Nyx |
+Установка не нужна: скачайте и запустите. Для режимов мнемоники нужен словарь BIP39 `english.txt` — программа скачает его сама при первом запуске.
+Windows SmartScreen может предупредить о неизвестном издателе: «Подробнее» → «Выполнить в любом случае».
 
 ---
 
 ### English
 
-Nym Vanity finds Nym addresses (`n1…`) with a chosen start, end or substring. It runs on CPU, one or more GPUs (OpenCL; tested on NVIDIA) or both, shows GPU temperature/power/fan, pauses on overheating and isolates each GPU in its own process so a driver crash never takes the app down. Modes: 24/12-word mnemonic (imports into Nym Wallet, Keplr, nym-cli) or raw private key (~100× faster). Keys never leave your computer; the only network call reads public Nyx chain data to verify payments. Patterns up to 4 characters per field are free; longer ones are paid in NYM (see the table above). Build with Go 1.24: `./build.sh`.
-
-## License
-
-[MIT](LICENSE)
+Nym Vanity finds Nym addresses (`n1…`) with a chosen start, end or substring. It runs on CPU, one or more GPUs (OpenCL; tested on NVIDIA) or both, shows GPU temperature/power/fan, pauses on overheating and isolates each GPU in its own process so a driver crash never takes the app down. Modes: 24/12-word mnemonic (imports into Nym Wallet, Keplr, nym-cli) or raw private key (~100× faster). Keys never leave your computer; the only network call reads public Nyx chain data to verify payments. Patterns up to 4 characters per field are free; longer ones are paid in NYM (see the table above). Download `nym-vanity.exe` (window) or `nym-vanity-cli.exe` (console) above — no installation needed.
